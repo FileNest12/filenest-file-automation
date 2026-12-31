@@ -69,3 +69,27 @@ for angle in ('front', 'side', 'base'):
     note.write_text('MUG-042 / ' + angle, encoding='utf-8')
     print(note.name, '->', 'MUG-042_' + note.name)
 ```
+
+## Check a ZIP before delivery · 交件前檢查 · Revisar el ZIP
+
+**Did every file arrive unchanged?** Run this optional Python 3 check in the same session after the sample above. It reads the ZIP without extracting it. Use only your own small test ZIP.
+
+把下載的測試 ZIP 路徑貼入提示，檢查三個檔名和內容是否符合預期。只用自己的小型測試檔。
+
+Pega la ruta del ZIP de prueba para comprobar los tres nombres y el contenido. Usa solo tu propio ZIP pequeño.
+
+```python
+from zipfile import ZipFile
+
+expected = {'MUG-042_' + p.name: p.read_bytes()
+            for p in folder.glob('*.txt')}
+with ZipFile(input('ZIP path: ').strip()) as archive:
+    names = [i.filename for i in archive.infolist() if not i.is_dir()]
+    if len(expected) != 3 or sorted(names) != sorted(expected):
+        raise ValueError(('Check names / 檢查檔名 / Revisar nombres', names))
+    for name, original in expected.items():
+        with archive.open(name) as copy:
+            if copy.read(len(original) + 1) != original:
+                raise ValueError(name)
+print('3/3 OK')
+```
